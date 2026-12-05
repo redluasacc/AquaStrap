@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 
-DEFAULT_DISCORD_APP_ID = "1578481973226250434"
+DEFAULT_DISCORD_APP_ID = "1578888559371358348"
 
 
 def default_path() -> Path:
@@ -18,7 +18,7 @@ def default_path() -> Path:
 class AppSettings:
     discord_enabled: bool = True
     discord_app_id: str = ""
-    discord_image_key: str = "logo_2"
+    discord_image_key: str = "logo"
     path: Path = field(default_factory=default_path)
     ui: dict = field(default_factory=dict)
     games: list = field(default_factory=list)
