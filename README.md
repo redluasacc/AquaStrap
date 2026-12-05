@@ -21,14 +21,8 @@
 AquaStrap does not request Roblox passwords or cookies. Sign in within the client itself. Roblox/Flathub access requires the internet; saved games remain visible offline, but joining a game still requires Roblox connectivity.
 
 ## Quick start
-
-Extract the source ZIP, enter its `AquaStrap` folder, and run:
-
-```bash
-bash run.sh
-```
-
-The script creates `.venv` locally and installs the pinned Qt/image dependencies from PyPI on the first run. It also checks existing environments against those versions. It does **not** silently install system packages, Sober or Studio.
+to install our strap. you have 2 version to chose from, rip and vet
+# HEY USER! IM ADDING IT SOON -- REDLUA (creator of VERSION RIP)
 
 ### Safe preview
 
