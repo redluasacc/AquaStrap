@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaStrap — Linux FastFlag Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #070709;
+            --surface-1: #0f1014;
+            --border-hairline: rgba(255, 255, 255, 0.08);
+            --text-primary: #f4f4f6;
+            --text-muted: #8e92a4;
+            --vet-blue: #2D8CFF;
+            --vet-cyan: #00E5FF;
+            --rip-red: #FF2A4B;
+            --rip-crimson: #E11D48;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100dvh;
+            width: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .font-display {
+            font-family: 'Syne', 'Inter', sans-serif;
+        }
+
+        .font-mono-code {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Ambient Particle Canvas */
+        #energy-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Subtle Radial Dual-Spectrum Aura */
+        .hero-aura {
+            background:
+                radial-gradient(circle at 42% 32%, rgba(255, 42, 75, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 58% 48%, rgba(0, 229, 255, 0.14) 0%, transparent 48%),
+                radial-gradient(circle at 50% 85%, rgba(45, 140, 255, 0.08) 0%, transparent 50%);
+        }
+
+        /* 3D Perspective Stage for Hero Hybrid Logo */
+        .emblem-stage {
+            perspective: 1000px;
+        }
+
+        .emblem-card {
+            transform-style: preserve-3d;
+            transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
+            animation: heroFloat 5.5s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes heroFloat {
+            0%, 100% {
+                transform: translateY(0px) rotateX(0deg) rotateY(0deg);
+            }
+            50% {
+                transform: translateY(-10px) rotateX(2deg) rotateY(-2deg);
+            }
+        }
+
+        /* Kinetic Rift Slash Beam */
+        #rift-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* Shockwave Ring Expanding from Click Origin */
+        #rift-shockwave {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow:
+                0 0 28px 6px rgba(0, 229, 255, 0.75),
+                inset 0 0 22px 4px rgba(255, 42, 75, 0.75);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #rift-shockwave.expanding {
+            animation: shockwavePulse 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shockwavePulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.2);
+                opacity: 1;
+            }
+            65% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(45);
+                opacity: 0;
+            }
+        }
+
+        /* Dual-Spectrum Chromatic Laser Cleave */
+        #rift-beam {
+            position: absolute;
+            top: -10%;
+            left: 50%;
+            width: 3px;
+            height: 0%;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, #00E5FF 0%, #ffffff 50%, #FF2A4B 100%);
+            box-shadow:
+                0 0 18px 4px rgba(255, 255, 255, 0.95),
+                -10px 0 28px 6px rgba(0, 229, 255, 0.85),
+                10px 0 28px 6px rgba(255, 42, 75, 0.85);
+            opacity: 0;
+            transition: height 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, width 0.22s ease;
+        }
+
+        #rift-beam::before,
+        #rift-beam::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            opacity: 0.85;
+        }
+
+        #rift-beam::before {
+            left: -7px;
+            background: linear-gradient(180deg, transparent, #00E5FF, transparent);
+            box-shadow: -4px 0 14px rgba(0, 229, 255, 0.9);
+        }
+
+        #rift-beam::after {
+            right: -7px;
+            background: linear-gradient(180deg, transparent, #FF2A4B, transparent);
+            box-shadow: 4px 0 14px rgba(255, 42, 75, 0.9);
+        }
+
+        #rift-beam.slashing {
+            height: 120%;
+            opacity: 1;
+        }
+
+        @media (max-width: 767px) {
+            #rift-beam {
+                top: 50%;
+                left: -10%;
+                width: 0%;
+                height: 3px;
+                transform: translateY(-50%);
+                background: linear-gradient(90deg, #00E5FF 0%, #ffffff 50%, #FF2A4B 100%);
+                box-shadow:
+                    0 0 18px 4px rgba(255, 255, 255, 0.95),
+                    0 -10px 28px 6px rgba(0, 229, 255, 0.85),
+                    0 10px 28px 6px rgba(255, 42, 75, 0.85);
+                transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, height 0.22s ease;
+            }
+            #rift-beam::before {
+                left: 0;
+                right: 0;
+                top: -7px;
+                bottom: auto;
+                width: 100%;
+                height: 2px;
+                background: linear-gradient(90deg, transparent, #00E5FF, transparent);
+            }
+            #rift-beam::after {
+                left: 0;
+                right: 0;
+                top: auto;
+                bottom: -7px;
+                width: 100%;
+                height: 2px;
+                background: linear-gradient(90deg, transparent, #FF2A4B, transparent);
+            }
+            #rift-beam.slashing {
+                width: 120%;
+                height: 3px;
+                opacity: 1;
+            }
+        }
+
+        #rift-flash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.32), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #rift-flash.active {
+            opacity: 1;
+        }
+
+        /* Obsidian Dimensional Shutter Plates */
+        .shutter-door {
+            position: fixed;
+            background: #08080c;
+            opacity: 0;
+            pointer-events: none;
+            transition:
+                transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.22s ease;
+            will-change: transform, opacity;
+        }
+
+        .shutter-door.armed {
+            opacity: 1;
+        }
+
+        /* Desktop Left & Right Obsidian Shutters */
+        #shutter-left {
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 50%;
+            border-right: 1px solid rgba(0, 229, 255, 0.65);
+            box-shadow: inset -18px 0 40px -12px rgba(0, 229, 255, 0.28);
+            transform: translateX(0%);
+        }
+
+        #shutter-left.parted {
+            transform: translateX(-102%);
+        }
+
+        #shutter-right {
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 50%;
+            border-left: 1px solid rgba(255, 42, 75, 0.65);
+            box-shadow: inset 18px 0 40px -12px rgba(255, 42, 75, 0.28);
+            transform: translateX(0%);
+        }
+
+        #shutter-right.parted {
+            transform: translateX(102%);
+        }
+
+        /* Mobile Top & Bottom Obsidian Shutters */
+        @media (max-width: 767px) {
+            #shutter-left {
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: auto;
+                width: 100%;
+                height: 50%;
+                border-right: none;
+                border-bottom: 1px solid rgba(0, 229, 255, 0.65);
+                box-shadow: inset 0 -18px 40px -12px rgba(0, 229, 255, 0.28);
+                transform: translateY(0%);
+            }
+            #shutter-left.parted {
+                transform: translateY(-102%);
+            }
+
+            #shutter-right {
+                bottom: 0;
+                left: 0;
+                right: 0;
+                top: auto;
+                width: 100%;
+                height: 50%;
+                border-left: none;
+                border-top: 1px solid rgba(255, 42, 75, 0.65);
+                box-shadow: inset 0 18px 40px -12px rgba(255, 42, 75, 0.28);
+                transform: translateY(0%);
+            }
+            #shutter-right.parted {
+                transform: translateY(102%);
+            }
+        }
+
+        /* Hero 3D Perspective Zoom-Away */
+        #landing-view {
+            transform-style: preserve-3d;
+            transition:
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.34s ease,
+                filter 0.34s ease;
+        }
+
+        #landing-view.warping-out {
+            opacity: 0;
+            filter: blur(8px);
+            transform: perspective(1000px) scale(0.86) translateZ(-80px) rotateX(8deg);
+        }
+
+        /* Staggered Split Content Entrance */
+        .split-stagger {
+            opacity: 0;
+            transform: translateY(20px) scale(0.92);
+            transition:
+                transform 0.56s cubic-bezier(0.22, 1.25, 0.36, 1),
+                opacity 0.42s ease;
+        }
+
+        .split-stagger.logo-stagger {
+            transform: translateY(24px) scale(0.84) rotate(-6deg);
+        }
+
+        .split-pane.revealed .split-stagger {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotate(0deg);
+        }
+
+        .split-pane.revealed .stagger-1 { transition-delay: 0.04s; }
+        .split-pane.revealed .stagger-2 { transition-delay: 0.12s; }
+        .split-pane.revealed .stagger-3 { transition-delay: 0.20s; }
+
+        /* Split Panes Choreography */
+        .split-pane {
+            position: relative;
+            overflow: hidden;
+            transition:
+                opacity 0.38s ease,
+                background-color 0.3s ease;
+        }
+
+        /* Dynamic Cursor Spotlight Inside Split Panes */
+        .pane-spotlight {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        .split-pane:hover .pane-spotlight {
+            opacity: 1;
+        }
+
+        /* Animated Subtle Scan Wave in Split Panes */
+        .energy-wave {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.35;
+            background-size: 200% 200%;
+            animation: waveShift 9s ease-in-out infinite alternate;
+        }
+
+        @keyframes waveShift {
+            0% { background-position: 0% 20%; }
+            100% { background-position: 100% 80%; }
+        }
+
+        /* Tactile Magnetic Button & Ripple */
+        .btn-tactile {
+            position: relative;
+            overflow: hidden;
+            transition:
+                transform 0.16s cubic-bezier(0.22, 1.35, 0.36, 1),
+                box-shadow 0.25s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease;
+        }
+        .btn-tactile:active {
+            transform: scale(0.95) !important;
+        }
+
+        .btn-sheen::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 50%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            transform: rotate(25deg);
+            transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        .btn-sheen:hover::after {
+            left: 135%;
+        }
+
+        .ripple-circle {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rippleExpand 0.6s linear;
+            background-color: rgba(255, 255, 255, 0.38);
+            pointer-events: none;
+        }
+
+        @keyframes rippleExpand {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Logo Levitation inside Split Columns */
+        .edition-logo {
+            transition: transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1), filter 0.35s ease;
+        }
+        .split-pane:hover .edition-logo {
+            transform: translateY(-7px) scale(1.04);
+        }
+
+        /* Staggered Hero Reveal */
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal-1 { animation: fadeUpIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+        .reveal-2 { animation: fadeUpIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
+        .reveal-3 { animation: fadeUpIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+        .reveal-4 { animation: fadeUpIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.30s both; }
+    </style>
+</head>
+<body class="bg-[#070709] text-[#f4f4f6] selection:bg-cyan-500/30 selection:text-white">
+
+    <!-- Interactive Dual-Spectrum Particle Canvas -->
+    <canvas id="energy-canvas"></canvas>
+
+    <!-- Kinetic Rift Slash Overlay -->
+    <div id="rift-overlay">
+        <div id="rift-flash"></div>
+        <div id="rift-shockwave"></div>
+        <div id="shutter-left" class="shutter-door"></div>
+        <div id="shutter-right" class="shutter-door"></div>
+        <div id="rift-beam"></div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 1: HERO LANDING SCREEN (HYBRID RED & BLUE EMBLEM)
+    ========================================================= -->
+    <main id="landing-view" class="hero-aura relative z-20 flex flex-col justify-between w-full min-h-[100dvh] px-5 sm:px-10 py-6 sm:py-8">
+            <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-gradient-to-r from-[#FF2A4B] to-[#00E5FF] animate-pulse"></span>
+                <span class="font-mono-code text-xs text-zinc-300 tracking-tight">aquastrap</span>
+            </div>
+
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-md font-mono-code text-xs text-zinc-400">
+                <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-6-6-6M12 19h8" />
+                </svg>
+                <span>Linux x86_64</span>
+            </div>
+        </header>
+
+        <!-- Centerpiece Hybrid Emblem + Title + Primary CTA -->
+        <section class="w-full max-w-3xl mx-auto my-auto py-8 flex flex-col items-center text-center">
+
+            <!-- Interactive 3D-Tilting Hybrid Emblem (Matching 97537.png) -->
+            <div id="hero-emblem-stage" class="emblem-stage reveal-1 relative mb-5 sm:mb-6 cursor-pointer select-none" title="Move cursor to tilt">
+                <!-- Ambient Dual Backglow -->
+                <div class="absolute -inset-6 rounded-full opacity-55 blur-2xl pointer-events-none"
+                     style="background: linear-gradient(135deg, rgba(255, 42, 75, 0.42) 0%, rgba(0, 229, 255, 0.42) 100%);"></div>
+
+                <div id="hero-emblem-card" class="hero-emblem-wrap emblem-card relative flex items-center justify-center" style="width: clamp(135px, 24vw, 185px); height: clamp(135px, 24vw, 185px);">
+                    <svg viewBox="0 0 240 240" class="w-full h-full overflow-visible drop-shadow-[0_20px_35px_rgba(0,0,0,0.85)]" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <!-- Top Crimson-Red Block Gradients -->
+                            <linearGradient id="hybOuterTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#6b0822" />
+                                <stop offset="72%" stop-color="#7f0d2b" />
+                                <stop offset="100%" stop-color="#0e44b5" />
+                            </linearGradient>
+                            <linearGradient id="hybInnerTop" x1="0%" y1="0%" x2="100%" y2="85%">
+                                <stop offset="0%" stop-color="#e11245" />
+                                <stop offset="55%" stop-color="#ff1f44" />
+                                <stop offset="100%" stop-color="#ff2e3b" />
+                            </linearGradient>
+                            <!-- Cyan-Blue Wave Accent on Right Tip of Top Block (from 97537.png) -->
+                            <linearGradient id="hybTopRightSplash" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00d8ff" />
+                                <stop offset="100%" stop-color="#0077ff" />
+                            </linearGradient>
+
+                            <!-- Bottom Cyan-Blue Block Gradients -->
+                            <linearGradient id="hybOuterBot" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#b91c1c" />
+                                <stop offset="28%" stop-color="#1e3a8a" />
+                                <stop offset="100%" stop-color="#0a2885" />
+                            </linearGradient>
+                            <linearGradient id="hybInnerBot" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#12e8e2" />
+                                <stop offset="55%" stop-color="#0cf2e8" />
+                                <stop offset="100%" stop-color="#18f7e4" />
+                            </linearGradient>
+
+                            <!-- Hybrid Flag Gradient (Crimson Left -> Electric Blue Right) -->
+                            <linearGradient id="hybFlagGrad" x1="0%" y1="0%" x2="100%" y2="50%">
+                                <stop offset="0%" stop-color="#e11245" />
+                                <stop offset="40%" stop-color="#ff2442" />
+                                <stop offset="55%" stop-color="#00c8ff" />
+                                <stop offset="100%" stop-color="#0066ff" />
+                            </linearGradient>
+
+                            <!-- Hybrid Ribbon Gradients (Red Back Loop -> Bright Cyan Sweep) -->
+                            <linearGradient id="hybRibbonBack" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff1e42" />
+                                <stop offset="65%" stop-color="#c8102e" />
+                                <stop offset="100%" stop-color="#0284c7" />
+                            </linearGradient>
+                            <linearGradient id="hybRibbonFront" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#0ea5e9" />
+                                <stop offset="45%" stop-color="#18c8ff" />
+                                <stop offset="100%" stop-color="#7ef9ff" />
+                            </linearGradient>
+
+                            <!-- Clip path for top inner crimson shape so cyan corner splash fits cleanly -->
+                            <clipPath id="hybTopInnerClip">
+                                <path d="M 53.5 50.5 L 186.5 50.5 L 186.5 104.5 L 159.5 104.5 L 159.5 77.5 L 93.5 77.5 L 93.5 108.5 L 53.5 108.5 Z" />
+                            </clipPath>
+                        </defs>
+
+                        <!-- 14-Degree Tilted Interlocking Frame -->
+                        <g transform="rotate(14 120 120)">
+                            <!-- TOP BLOCK: Crimson-Red with subtle blue corner wrap -->
+                            <path d="M 48 38 L 192 38 Q 200 38 200 46 L 200 110 Q 200 118 192 118 L 154 118 Q 146 118 146 110 L 146 90 L 106 90 L 106 114 Q 106 122 98 122 L 48 122 Q 40 122 40 114 L 40 46 Q 40 38 48 38 Z" fill="url(#hybOuterTop)" />
+                            <!-- White Inner Border -->
+                            <path d="M 48 45 L 192 45 L 192 110 L 154 110 L 154 83 L 99 83 L 99 114 L 48 114 Z" fill="#ffffff" />
+                            <!-- Crimson Fill + Cyan Wave Tip -->
+                            <g clip-path="url(#hybTopInnerClip)">
+                                <rect x="40" y="40" width="160" height="80" fill="url(#hybInnerTop)" />
+                                <path d="M 152 84 C 166 80, 178 72, 192 64 L 192 110 L 152 110 Z" fill="url(#hybTopRightSplash)" />
+                            </g>
+
+                            <!-- BOTTOM BLOCK: Electric Cyan-Teal with Cobalt Outer Border & Red Top-Left Corner Accent -->
+                            <path d="M 48 134 L 82 134 Q 90 134 90 126 L 90 112 Q 90 104 98 104 L 134 104 Q 142 104 142 112 L 142 126 L 192 126 Q 200 126 200 134 L 200 194 Q 200 202 192 202 L 48 202 Q 40 202 40 194 L 40 142 Q 40 134 48 134 Z" fill="url(#hybOuterBot)" />
+                            <!-- Red outer border accent on upper-left of bottom piece -->
+                            <path d="M 40 162 L 40 142 Q 40 134 48 134 L 82 134 Q 90 134 90 126 L 90 118 L 97 118 L 97 141 L 48 141 L 48 162 Z" fill="#b91c1c" />
+                            <!-- White Inner Border -->
+                            <path d="M 48 141 L 97 141 L 97 111 L 135 111 L 135 133 L 192 133 L 192 194 L 48 194 Z" fill="#ffffff" />
+                            <!-- Bright Cyan Fill -->
+                            <path d="M 53.5 146.5 L 102.5 146.5 L 102.5 116.5 L 129.5 116.5 L 129.5 138.5 L 186.5 138.5 L 186.5 188.5 L 53.5 188.5 Z" fill="url(#hybInnerBot)" />
+                            <!-- Red inner corner peek behind ribbon -->
+                            <path d="M 53.5 146.5 L 76 146.5 L 53.5 162 Z" fill="#ef233c" />
+                        </g>
+
+                        <!-- Sweeping Dual-Tone Ribbon (Crimson Upper Curl + Cyan Forward Swoosh) -->
+                        <path d="M 27 132 C 19 144, 34 162, 82 155 C 102 152, 117 139, 128 122 L 125 112 C 110 131, 92 142, 68 144 C 41 146, 28 137, 37 125 C 43 118, 54 117, 63 119 C 47 114, 33 120, 27 132 Z" fill="url(#hybRibbonBack)" />
+                        <path d="M 22 145 C 47 167, 96 155, 130 107 L 127 123 C 92 164, 44 170, 18 150 Z" fill="url(#hybRibbonFront)" />
+                        <path d="M 45 164 C 69 166, 92 158, 109 146 C 90 155, 68 160, 45 164 Z" fill="#0ea5e9" opacity="0.85" />
+
+                        <!-- Hybrid Waving Flag with White Outline & Cyan Arrow -->
+                        <g transform="translate(2, -1)">
+                            <!-- White Knockout Silhouette -->
+                            <path d="M 121 134 L 131 84 C 141 79, 150 84, 159 88 C 165 91, 171 89, 176 86 L 169 118 C 163 121, 157 121, 150 118 C 142 114, 135 111, 128 114 L 125 131 Z" fill="#ffffff" stroke="#ffffff" stroke-width="5.5" stroke-linejoin="round" />
+                            <!-- Cobalt Flagpole -->
+                            <path d="M 122 132 L 131 86 L 135 87 L 126 130 Z" fill="#0a2885" />
+                            <!-- Red-to-Blue Pennant -->
+                            <path d="M 134 86 C 142 82, 150 86, 158 90 C 163 92, 168 91, 173 88 L 167 115 C 161 118, 156 118, 149 114 C 142 110, 136 108, 129 111 Z" fill="url(#hybFlagGrad)" />
+                            <!-- Crisp Cyan-White Arrow -->
+                            <path d="M 139 99 L 152 101 L 151 96 L 162 104 L 149 109 L 150 105 L 138 103 Z" fill="#99f6ff" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Display Title -->
+            <h1 class="hero-title font-display reveal-2 font-extrabold tracking-[-0.03em] whitespace-nowrap text-white mb-3" style="font-size: clamp(2.25rem, 6vw, 4.25rem);">
+                AquaStrap
+            </h1>
+
+            <!-- Minimal Subtitle -->
+            <p class="hero-sub reveal-3 font-mono-code uppercase tracking-[0.22em] text-zinc-400 mb-8" style="font-size: clamp(0.75rem, 1.8vw, 0.9rem);">
+                FastFlag Editor · Linux
+            </p>
+
+            <!-- Primary Magnetic Download Button -->
+            <div class="reveal-4 flex flex-col items-center gap-4">
+                <button id="main-download-btn" class="btn-tactile btn-sheen group relative inline-flex items-center justify-center gap-3.5 px-10 py-4 rounded-full bg-white text-[#070709] font-bold text-base sm:text-lg shadow-[0_0_40px_-8px_rgba(0,229,255,0.45),0_0_40px_-8px_rgba(255,42,75,0.35)] hover:shadow-[0_0_55px_-4px_rgba(0,229,255,0.65),0_0_55px_-4px_rgba(255,42,75,0.5)] cursor-pointer">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                    </svg>
+                    <span>Download</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Clean Minimal Footer -->
+        <footer class="w-full max-w-5xl mx-auto flex items-center justify-between text-[11px] font-mono-code text-zinc-600 pt-2">
+            <span>v2.4.1</span>
+            <span>AppImage · x86_64</span>
+        </footer>
+    </main>
+
+    <!-- =========================================================
+         VIEW 2: SPLIT SCREEN (BLUE SIDE: VET | RED SIDE: RIP)
+         Desktop: Side-by-Side 50/50 | Mobile: Smoothly Scrollable
+    ========================================================= -->
+    <section id="split-view" class="hidden relative z-30 flex-col md:flex-row w-full min-h-[100dvh] opacity-0 transition-opacity duration-200">
+
+        <!-- Sticky / Fixed Back Control -->
+        <div class="sticky md:fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 sm:px-8 py-4 bg-[#070709]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border-b border-white/[0.06] md:border-none pointer-events-auto md:pointer-events-none">
+            <button id="back-btn" class="btn-tactile pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111217]/90 hover:bg-[#191b22] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 shadow-lg backdrop-blur-md cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>Back</span>
+            </button>
+        </div>
+
+        <!-- Center Neon Seam on Desktop -->
+        <div class="hidden md:block fixed top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] z-40 pointer-events-none"
+             style="background: linear-gradient(180deg, transparent 0%, rgba(45,140,255,0.45) 30%, rgba(255,255,255,0.35) 50%, rgba(255,42,75,0.45) 70%, transparent 100%);"></div>
+
+        <!-- =====================================================
+             LEFT / TOP SIDE: BLUE SIDE ("Vet")
+        ===================================================== -->
+        <div id="blue-pane" data-accent="rgba(0, 229, 255, 0.16)" class="split-pane flex-1 flex flex-col items-center justify-center px-6 sm:px-10 py-20 md:py-12 bg-[#070d18] border-b md:border-b-0 border-cyan-500/15 opacity-0">
+
+            <!-- Animated Blue Ambient Wave -->
+            <div class="energy-wave" style="background-image: radial-gradient(circle at 30% 35%, rgba(0, 229, 255, 0.14), transparent 55%), radial-gradient(circle at 75% 70%, rgba(45, 140, 255, 0.16), transparent 55%);"></div>
+            <!-- Interactive Cursor Spotlight -->
+            <div class="pane-spotlight"></div>
+
+            <div class="relative z-10 w-full max-w-xs flex flex-col items-center text-center">
+                <!-- Edition Name: Vet -->
+                <h2 class="split-stagger stagger-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-7 drop-shadow-[0_4px_24px_rgba(45,140,255,0.35)]">
+                    Vet
+                </h2>
+
+                <!-- Blue AquaStrap Logo -->
+                <div class="split-stagger logo-stagger stagger-1 edition-logo relative w-36 h-36 sm:w-44 sm:h-44 mb-9 flex items-center justify-center">
+                    <div class="absolute inset-2 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+                    <svg viewBox="0 0 240 240" class="relative w-full h-full overflow-visible drop-shadow-[0_14px_28px_rgba(0,180,255,0.28)]" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="vetOuterTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#14429e" />
+                                <stop offset="100%" stop-color="#1e40af" />
+                            </linearGradient>
+                            <linearGradient id="vetOuterBot" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0a2463" />
+                                <stop offset="100%" stop-color="#172554" />
+                            </linearGradient>
+                            <linearGradient id="vetInnerTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00b4ff" />
+                                <stop offset="55%" stop-color="#0284c7" />
+                                <stop offset="100%" stop-color="#1d63dc" />
+                            </linearGradient>
+                            <linearGradient id="vetInnerBot" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#06b6d4" />
+                                <stop offset="50%" stop-color="#00d4ff" />
+                                <stop offset="100%" stop-color="#14b8a6" />
+                            </linearGradient>
+                            <linearGradient id="vetFlagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00e5ff" />
+                                <stop offset="50%" stop-color="#0284c7" />
+                                <stop offset="100%" stop-color="#1d5bbf" />
+                            </linearGradient>
+                            <linearGradient id="vetRibbonBack" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.4" />
+                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.85" />
+                            </linearGradient>
+                            <linearGradient id="vetRibbonFront" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#00b4ff" stop-opacity="0.8" />
+                                <stop offset="55%" stop-color="#00d4ff" stop-opacity="0.95" />
+                                <stop offset="100%" stop-color="#a5f3fc" stop-opacity="1" />
+                            </linearGradient>
+                        </defs>
+
+                        <g transform="rotate(14 120 120)">
+                            <path d="M 48 38 L 192 38 Q 200 38 200 46 L 200 110 Q 200 118 192 118 L 154 118 Q 146 118 146 110 L 146 90 L 106 90 L 106 114 Q 106 122 98 122 L 48 122 Q 40 122 40 114 L 40 46 Q 40 38 48 38 Z" fill="url(#vetOuterTop)" />
+                            <path d="M 48 45 L 192 45 L 192 110 L 154 110 L 154 83 L 99 83 L 99 114 L 48 114 Z" fill="#ffffff" />
+                            <path d="M 53.5 50.5 L 186.5 50.5 L 186.5 104.5 L 159.5 104.5 L 159.5 77.5 L 93.5 77.5 L 93.5 108.5 L 53.5 108.5 Z" fill="url(#vetInnerTop)" />
+
+                            <path d="M 48 134 L 82 134 Q 90 134 90 126 L 90 112 Q 90 104 98 104 L 134 104 Q 142 104 142 112 L 142 126 L 192 126 Q 200 126 200 134 L 200 194 Q 200 202 192 202 L 48 202 Q 40 202 40 194 L 40 142 Q 40 134 48 134 Z" fill="url(#vetOuterBot)" />
+                            <path d="M 48 141 L 97 141 L 97 111 L 135 111 L 135 133 L 192 133 L 192 194 L 48 194 Z" fill="#ffffff" />
+                            <path d="M 53.5 146.5 L 102.5 146.5 L 102.5 116.5 L 129.5 116.5 L 129.5 138.5 L 186.5 138.5 L 186.5 188.5 L 53.5 188.5 Z" fill="url(#vetInnerBot)" />
+                        </g>
+
+                        <path d="M 28 132 C 18 146, 36 164, 84 156 C 104 152, 118 140, 128 124 L 126 115 C 112 134, 94 146, 70 148 C 40 150, 26 141, 34 128 Z" fill="url(#vetRibbonBack)" />
+                        <path d="M 22 146 C 46 168, 96 156, 130 108 L 127 123 C 92 164, 44 170, 18 151 Z" fill="url(#vetRibbonFront)" />
+                        <path d="M 46 164 C 70 166, 92 158, 108 147 C 90 155, 69 160, 46 164 Z" fill="#0284c7" opacity="0.75" />
+
+                        <g transform="translate(2, -1)">
+                            <path d="M 121 134 L 131 84 C 141 79, 150 84, 159 88 C 165 91, 171 89, 176 86 L 169 118 C 163 121, 157 121, 150 118 C 142 114, 135 111, 128 114 L 125 131 Z" fill="#ffffff" stroke="#ffffff" stroke-width="5.5" stroke-linejoin="round" />
+                            <path d="M 122 132 L 131 86 L 135 87 L 126 130 Z" fill="#0a2463" />
+                            <path d="M 134 86 C 142 82, 150 86, 158 90 C 163 92, 168 91, 173 88 L 167 115 C 161 118, 156 118, 149 114 C 142 110, 136 108, 129 111 Z" fill="url(#vetFlagGrad)" />
+                            <path d="M 139 99 L 152 101 L 151 96 L 162 104 L 149 109 L 150 105 L 138 103 Z" fill="#80ecff" />
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Download & Copy Actions -->
+                <div class="split-stagger stagger-3 w-full flex flex-col gap-3">
+                    <button onclick="downloadEdition('Vet', 'blue', event)" class="btn-tactile btn-sheen w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#2D8CFF] to-[#00B4FF] hover:brightness-110 text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-[0_8px_25px_-4px_rgba(45,140,255,0.5)] cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                        </svg>
+                        <span>Download</span>
+                    </button>
+
+                    <button onclick="copyInstallCommand('AquaStrap-Vet-x86_64.AppImage', 'vet-copy-status', event)" class="btn-tactile w-full py-3 px-4 rounded-full bg-[#0b1528]/90 hover:bg-[#10203c] border border-cyan-500/20 font-mono-code text-xs text-cyan-100 flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-[#00E5FF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span id="vet-copy-status">Copy</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             RIGHT / BOTTOM SIDE: RED SIDE ("Rip")
+        ===================================================== -->
+        <div id="red-pane" data-accent="rgba(255, 42, 75, 0.16)" class="split-pane flex-1 flex flex-col items-center justify-center px-6 sm:px-10 py-20 md:py-12 bg-[#16070b] opacity-0">
+
+            <!-- Animated Red Ambient Wave -->
+            <div class="energy-wave" style="background-image: radial-gradient(circle at 70% 35%, rgba(255, 42, 75, 0.15), transparent 55%), radial-gradient(circle at 25% 70%, rgba(225, 29, 72, 0.16), transparent 55%);"></div>
+            <!-- Interactive Cursor Spotlight -->
+            <div class="pane-spotlight"></div>
+
+            <div class="relative z-10 w-full max-w-xs flex flex-col items-center text-center">
+                <!-- Edition Name: Rip -->
+                <h2 class="split-stagger stagger-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-7 drop-shadow-[0_4px_24px_rgba(255,42,75,0.35)]">
+                    Rip
+                </h2>
+
+                <!-- Red AquaStrap Logo -->
+                <div class="split-stagger logo-stagger stagger-1 edition-logo relative w-36 h-36 sm:w-44 sm:h-44 mb-9 flex items-center justify-center">
+                    <div class="absolute inset-2 rounded-full bg-rose-500/20 blur-2xl pointer-events-none"></div>
+                    <svg viewBox="0 0 240 240" class="relative w-full h-full overflow-visible drop-shadow-[0_14px_28px_rgba(255,42,75,0.28)]" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="ripOuterTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#6b0822" />
+                                <stop offset="100%" stop-color="#881337" />
+                            </linearGradient>
+                            <linearGradient id="ripOuterBot" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#4a0416" />
+                                <stop offset="100%" stop-color="#7f1d1d" />
+                            </linearGradient>
+                            <linearGradient id="ripInnerTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e11d48" />
+                                <stop offset="55%" stop-color="#f43f5e" />
+                                <stop offset="100%" stop-color="#ff2a3c" />
+                            </linearGradient>
+                            <linearGradient id="ripInnerBot" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f43f5e" />
+                                <stop offset="50%" stop-color="#ef4444" />
+                                <stop offset="100%" stop-color="#ff5500" />
+                            </linearGradient>
+                            <linearGradient id="ripFlagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff2a3c" />
+                                <stop offset="55%" stop-color="#dc2626" />
+                                <stop offset="100%" stop-color="#9e0b28" />
+                            </linearGradient>
+                            <linearGradient id="ripRibbonBack" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#be123c" stop-opacity="0.4" />
+                                <stop offset="100%" stop-color="#fb7185" stop-opacity="0.85" />
+                            </linearGradient>
+                            <linearGradient id="ripRibbonFront" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#e11d48" stop-opacity="0.82" />
+                                <stop offset="55%" stop-color="#ff3b4e" stop-opacity="0.95" />
+                                <stop offset="100%" stop-color="#fecdd3" stop-opacity="1" />
+                            </linearGradient>
+                        </defs>
+
+                        <g transform="rotate(14 120 120)">
+                            <path d="M 48 38 L 192 38 Q 200 38 200 46 L 200 110 Q 200 118 192 118 L 154 118 Q 146 118 146 110 L 146 90 L 106 90 L 106 114 Q 106 122 98 122 L 48 122 Q 40 122 40 114 L 40 46 Q 40 38 48 38 Z" fill="url(#ripOuterTop)" />
+                            <path d="M 48 45 L 192 45 L 192 110 L 154 110 L 154 83 L 99 83 L 99 114 L 48 114 Z" fill="#ffffff" />
+                            <path d="M 53.5 50.5 L 186.5 50.5 L 186.5 104.5 L 159.5 104.5 L 159.5 77.5 L 93.5 77.5 L 93.5 108.5 L 53.5 108.5 Z" fill="url(#ripInnerTop)" />
+
+                            <path d="M 48 134 L 82 134 Q 90 134 90 126 L 90 112 Q 90 104 98 104 L 134 104 Q 142 104 142 112 L 142 126 L 192 126 Q 200 126 200 134 L 200 194 Q 200 202 192 202 L 48 202 Q 40 202 40 194 L 40 142 Q 40 134 48 134 Z" fill="url(#ripOuterBot)" />
+                            <path d="M 48 141 L 97 141 L 97 111 L 135 111 L 135 133 L 192 133 L 192 194 L 48 194 Z" fill="#ffffff" />
+                            <path d="M 53.5 146.5 L 102.5 146.5 L 102.5 116.5 L 129.5 116.5 L 129.5 138.5 L 186.5 138.5 L 186.5 188.5 L 53.5 188.5 Z" fill="url(#ripInnerBot)" />
+                        </g>
+
+                        <path d="M 28 132 C 18 144, 36 164, 84 156 C 104 152, 118 140, 128 124 L 126 115 C 112 134, 94 146, 70 148 C 40 150, 26 141, 34 128 Z" fill="url(#ripRibbonBack)" />
+                        <path d="M 22 146 C 46 168, 96 156, 130 108 L 127 123 C 92 164, 44 170, 18 151 Z" fill="url(#ripRibbonFront)" />
+                        <path d="M 46 164 C 70 166, 92 158, 108 147 C 90 155, 69 160, 46 164 Z" fill="#be123c" opacity="0.75" />
+
+                        <g transform="translate(2, -1)">
+                            <path d="M 121 134 L 131 84 C 141 79, 150 84, 159 88 C 165 91, 171 89, 176 86 L 169 118 C 163 121, 157 121, 150 118 C 142 114, 135 111, 128 114 L 125 131 Z" fill="#ffffff" stroke="#ffffff" stroke-width="5.5" stroke-linejoin="round" />
+                            <path d="M 122 132 L 131 86 L 135 87 L 126 130 Z" fill="#4a0416" />
+                            <path d="M 134 86 C 142 82, 150 86, 158 90 C 163 92, 168 91, 173 88 L 167 115 C 161 118, 156 118, 149 114 C 142 110, 136 108, 129 111 Z" fill="url(#ripFlagGrad)" />
+                            <path d="M 139 99 L 152 101 L 151 96 L 162 104 L 149 109 L 150 105 L 138 103 Z" fill="#ff99a2" />
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Download & Copy Actions -->
+                <div class="split-stagger stagger-3 w-full flex flex-col gap-3">
+                    <button onclick="downloadEdition('Rip', 'red', event)" class="btn-tactile btn-sheen w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#FF2A4B] to-[#FF5138] hover:brightness-110 text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-[0_8px_25px_-4px_rgba(255,42,75,0.5)] cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                        </svg>
+                        <span>Download</span>
+                    </button>
+
+                    <button onclick="copyInstallCommand('AquaStrap-Rip-x86_64.AppImage', 'rip-copy-status', event)" class="btn-tactile w-full py-3 px-4 rounded-full bg-[#240a11]/90 hover:bg-[#330e18] border border-rose-500/20 font-mono-code text-xs text-rose-100 flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-[#FF2A4B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span id="rip-copy-status">Copy</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /* =========================================================
+           1. DUAL-SPECTRUM PARTICLE CANVAS (CRIMSON & CYAN ENERGY)
+        ========================================================= */
+        const canvas = document.getElementById('energy-canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let width = 0;
+        let height = 0;
+        let particles = [];
+        let vortexMode = false;
+        const mouse = { x: -9999, y: -9999 };
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class EnergyParticle {
+            constructor(burstX = null, burstY = null) {
+                this.reset(burstX, burstY);
+            }
+
+            reset(burstX = null, burstY = null) {
+                const isBurst = burstX !== null && burstY !== null;
+                this.x = isBurst ? burstX : Math.random() * width;
+                this.y = isBurst ? burstY : Math.random() * height;
+                this.isRed = Math.random() < 0.5;
+                this.color = this.isRed ? '255, 42, 75' : '0, 229, 255';
+                this.radius = isBurst ? (Math.random() * 2.5 + 1) : (Math.random() * 1.8 + 0.6);
+                const angle = Math.random() * Math.PI * 2;
+                const speed = isBurst ? (Math.random() * 7 + 2.5) : (Math.random() * 0.45 + 0.12);
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = isBurst ? 0.95 : (Math.random() * 0.45 + 0.12);
+                this.decay = isBurst ? 0.018 : 0;
+            }
+
+            update() {
+                if (vortexMode) {
+                    // Pull particles toward center seam & swirl before dimensional blast
+                    const cx = width / 2;
+                    const cy = height / 2;
+                    const dx = cx - this.x;
+                    const dy = cy - this.y;
+                    const dist = Math.max(20, Math.hypot(dx, dy));
+                    this.vx += (dx / dist) * 1.35 - (dy / dist) * 0.65;
+                    this.vy += (dy / dist) * 1.35 + (dx / dist) * 0.65;
+                    this.vx *= 0.92;
+                    this.vy *= 0.92;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    return;
+                }
+
+                // Subtle cursor repulsion
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 0 && dist < 120) {
+                    const force = (120 - dist) / 120;
+                    this.vx += (dx / dist) * force * 0.18;
+                    this.vy += (dy / dist) * force * 0.18;
+                }
+
+                // Gentle velocity damping
+                this.vx *= 0.985;
+                this.vy *= 0.985;
+
+                // Keep ambient particles drifting
+                if (this.decay === 0 && Math.hypot(this.vx, this.vy) < 0.15) {
+                    this.vx += (Math.random() - 0.5) * 0.08;
+                    this.vy += (Math.random() - 0.5) * 0.08;
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.decay > 0) {
+                    this.alpha -= this.decay;
+                    if (this.alpha <= 0) {
+                        this.reset();
+                    }
+                } else {
+                    if (this.x < -10) this.x = width + 10;
+                    if (this.x > width + 10) this.x = -10;
+                    if (this.y < -10) this.y = height + 10;
+                    if (this.y > height + 10) this.y = -10;
+                }
+            }
+
+            draw() {
+                if (!ctx || this.alpha <= 0) return;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.color}, ${this.alpha})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            if (!canvas || !ctx) return;
+            resizeCanvas();
+            const count = Math.min(75, Math.max(32, Math.floor((width * height) / 22000)));
+            particles = Array.from({ length: count }, () => new EnergyParticle());
+        }
+
+        function spawnParticleBurst(cx, cy, count = 28) {
+            for (let i = 0; i < count; i++) {
+                if (particles.length < 140) {
+                    particles.push(new EnergyParticle(cx, cy));
+                } else {
+                    particles[i % particles.length].reset(cx, cy);
+                }
+            }
+        }
+
+        function animateParticles() {
+            if (ctx) {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        }, { passive: true });
+        window.addEventListener('mouseleave', () => {
+            mouse.x = -9999;
+            mouse.y = -9999;
+        });
+
+        initParticles();
+        animateParticles();
+
+        /* =========================================================
+           2. HERO 3D EMBLEM TILT & MAGNETIC BUTTON PHYSICS
+        ========================================================= */
+        const emblemStage = document.getElementById('hero-emblem-stage');
+        const emblemCard = document.getElementById('hero-emblem-card');
+
+        if (emblemStage && emblemCard) {
+            emblemStage.addEventListener('mousemove', (e) => {
+                const rect = emblemStage.getBoundingClientRect();
+                const normX = (e.clientX - rect.left) / rect.width - 0.5;
+                const normY = (e.clientY - rect.top) / rect.height - 0.5;
+                emblemCard.style.animation = 'none';
+                emblemCard.style.transform = `rotateX(${(-normY * 22).toFixed(2)}deg) rotateY(${(normX * 22).toFixed(2)}deg) scale(1.04)`;
+            });
+
+            emblemStage.addEventListener('mouseleave', () => {
+                emblemCard.style.transform = '';
+                emblemCard.style.animation = '';
+            });
+        }
+
+        // Tactile ripple helper
+        function createRipple(button, event) {
+            if (!button) return;
+            const circle = document.createElement('span');
+            const diameter = Math.max(button.clientWidth, button.clientHeight);
+            const radius = diameter / 2;
+            const rect = button.getBoundingClientRect();
+            const clientX = event && typeof event.clientX === 'number' ? event.clientX : rect.left + radius;
+            const clientY = event && typeof event.clientY === 'number' ? event.clientY : rect.top + radius;
+
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${clientX - rect.left - radius}px`;
+            circle.style.top = `${clientY - rect.top - radius}px`;
+            circle.classList.add('ripple-circle');
+
+            const existing = button.querySelector('.ripple-circle');
+            if (existing) existing.remove();
+            button.appendChild(circle);
+            setTimeout(() => circle.remove(), 650);
+        }
+
+        // Dynamic cursor spotlight inside Vet and Rip split panes
+        document.querySelectorAll('.split-pane').forEach((pane) => {
+            const spotlight = pane.querySelector('.pane-spotlight');
+            const accent = pane.getAttribute('data-accent') || 'rgba(255,255,255,0.12)';
+            if (!spotlight) return;
+            pane.addEventListener('mousemove', (e) => {
+                const rect = pane.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                spotlight.style.background = `radial-gradient(420px circle at ${x}px ${y}px, ${accent}, transparent 70%)`;
+            }, { passive: true });
+        });
+
+        /* =========================================================
+           3. MULTI-STAGE DIMENSIONAL RIFT TRANSITION
+        ========================================================= */
+        const landingView = document.getElementById('landing-view');
+        const splitView = document.getElementById('split-view');
+        const bluePane = document.getElementById('blue-pane');
+        const redPane = document.getElementById('red-pane');
+        const riftBeam = document.getElementById('rift-beam');
+        const riftFlash = document.getElementById('rift-flash');
+        const riftShockwave = document.getElementById('rift-shockwave');
+        const shutterLeft = document.getElementById('shutter-left');
+        const shutterRight = document.getElementById('shutter-right');
+        const mainDownloadBtn = document.getElementById('main-download-btn');
+        const backBtn = document.getElementById('back-btn');
+
+        let isTransitioning = false;
+
+        function openSplitView(event) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            let originX = window.innerWidth / 2;
+            let originY = window.innerHeight / 2;
+
+            if (mainDownloadBtn) {
+                createRipple(mainDownloadBtn, event);
+                const rect = mainDownloadBtn.getBoundingClientRect();
+                originX = rect.left + rect.width / 2;
+                originY = rect.top + rect.height / 2;
+            }
+
+            // Stage 1 (0ms): Shockwave ring + vortex particle pull
+            vortexMode = true;
+            if (riftShockwave) {
+                riftShockwave.style.left = `${originX}px`;
+                riftShockwave.style.top = `${originY}px`;
+                riftShockwave.classList.remove('expanding');
+                void riftShockwave.offsetWidth;
+                riftShockwave.classList.add('expanding');
+            }
+
+            // Stage 2 (120ms): 3D Hero perspective zoom-away with motion blur
+            setTimeout(() => {
+                if (landingView) {
+                    landingView.classList.add('warping-out');
+                }
+            }, 120);
+
+            // Stage 3 (180ms): Dual-spectrum chromatic laser cleave + shutter arming
+            setTimeout(() => {
+                vortexMode = false;
+                spawnParticleBurst(window.innerWidth / 2, window.innerHeight / 2, 42);
+
+                if (riftBeam) riftBeam.classList.add('slashing');
+                if (riftFlash) riftFlash.classList.add('active');
+                if (shutterLeft) {
+                    shutterLeft.classList.remove('parted');
+                    shutterLeft.classList.add('armed');
+                }
+                if (shutterRight) {
+                    shutterRight.classList.remove('parted');
+                    shutterRight.classList.add('armed');
+                }
+            }, 190);
+
+            // Stage 4 (300ms): Swap to split view underneath and part obsidian shutter doors
+            setTimeout(() => {
+                if (landingView) {
+                    landingView.classList.add('hidden');
+                    landingView.classList.remove('warping-out');
+                }
+
+                if (splitView) {
+                    splitView.classList.remove('hidden');
+                    splitView.classList.add('flex');
+                    splitView.style.opacity = '1';
+                }
+
+                if (bluePane) bluePane.classList.remove('opacity-0', 'revealed');
+                if (redPane) redPane.classList.remove('opacity-0', 'revealed');
+
+                window.scrollTo({ top: 0, behavior: 'instant' });
+
+                // Force reflow before parting doors
+                if (shutterLeft) void shutterLeft.offsetWidth;
+
+                if (riftBeam) riftBeam.classList.remove('slashing');
+                if (riftFlash) riftFlash.classList.remove('active');
+                if (shutterLeft) shutterLeft.classList.add('parted');
+                if (shutterRight) shutterRight.classList.add('parted');
+
+                // Stage 5 (380ms): Staggered elastic reveal inside Vet and Rip panes
+                setTimeout(() => {
+                    if (bluePane) bluePane.classList.add('revealed');
+                    if (redPane) redPane.classList.add('revealed');
+                }, 80);
+
+                // Clean up shutter states after opening completes
+                setTimeout(() => {
+                    if (shutterLeft) shutterLeft.classList.remove('armed', 'parted');
+                    if (shutterRight) shutterRight.classList.remove('armed', 'parted');
+                    if (riftShockwave) riftShockwave.classList.remove('expanding');
+                    isTransitioning = false;
+                }, 560);
+            }, 310);
+        }
+
+        function closeSplitView(event) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            if (backBtn) createRipple(backBtn, event);
+
+            // 1. Retract staggered split content
+            if (bluePane) bluePane.classList.remove('revealed');
+            if (redPane) redPane.classList.remove('revealed');
+
+            // 2. Arm obsidian shutter doors in parted position, then slam shut
+            if (shutterLeft && shutterRight) {
+                shutterLeft.style.transition = 'none';
+                shutterRight.style.transition = 'none';
+                shutterLeft.classList.add('armed', 'parted');
+                shutterRight.classList.add('armed', 'parted');
+
+                void shutterLeft.offsetWidth;
+
+                shutterLeft.style.transition = '';
+                shutterRight.style.transition = '';
+                shutterLeft.classList.remove('parted');
+                shutterRight.classList.remove('parted');
+            }
+
+            // 3. Center seam flash on shutter impact, then reveal hero screen
+            setTimeout(() => {
+                if (riftBeam) riftBeam.classList.add('slashing');
+                if (riftFlash) riftFlash.classList.add('active');
+                spawnParticleBurst(window.innerWidth / 2, window.innerHeight / 2, 26);
+
+                if (splitView) {
+                    splitView.classList.add('hidden');
+                    splitView.classList.remove('flex');
+                    splitView.style.opacity = '0';
+                }
+
+                if (landingView) {
+                    landingView.classList.remove('hidden');
+                    landingView.classList.add('warping-out');
+                    void landingView.offsetWidth;
+                    landingView.classList.remove('warping-out');
+                }
+
+                window.scrollTo({ top: 0, behavior: 'instant' });
+
+                setTimeout(() => {
+                    if (riftBeam) riftBeam.classList.remove('slashing');
+                    if (riftFlash) riftFlash.classList.remove('active');
+                    if (shutterLeft) shutterLeft.classList.remove('armed');
+                    if (shutterRight) shutterRight.classList.remove('armed');
+                    isTransitioning = false;
+                }, 260);
+            }, 340);
+        }
+
+        if (mainDownloadBtn) {
+            mainDownloadBtn.addEventListener('click', openSplitView);
+        }
+        if (backBtn) {
+            backBtn.addEventListener('click', closeSplitView);
+        }
+
+        /* =========================================================
+           4. EDITION DOWNLOAD & CLIPBOARD COPY ACTIONS
+        ========================================================= */
+        function copyInstallCommand(appImageName, statusElementId, event) {
+            if (event && event.currentTarget) {
+                createRipple(event.currentTarget, event);
+            }
+
+            const command = `chmod +x ${appImageName} && ./${appImageName}`;
+            const statusEl = document.getElementById(statusElementId);
+
+            // Reliable iframe-safe clipboard copy
+            const textarea = document.createElement('textarea');
+            textarea.value = command;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                if (statusEl) {
+                    statusEl.textContent = 'Copied!';
+                    setTimeout(() => {
+                        statusEl.textContent = 'Copy';
+                    }, 1800);
+                }
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.textContent = 'Copy failed';
+                    setTimeout(() => {
+                        statusEl.textContent = 'Copy';
+                    }, 1800);
+                }
+            } finally {
+                textarea.remove();
+            }
+        }
+
+        function downloadEdition(edition, color, event) {
+            if (event && event.currentTarget) {
+                createRipple(event.currentTarget, event);
+                const rect = event.currentTarget.getBoundingClientRect();
+                spawnParticleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+            }
+            exportLinuxFlagPreset(edition);
+        }
+
+        function exportLinuxFlagPreset(edition) {
+            const payload = {
+                software: 'AquaStrap',
+                edition: edition,
+                platform: 'Linux x86_64',
+                version: '2.4.1',
+                fastFlags: {
+                    FFlagDebugGraphicsPreferVulkan: true,
+                    DFIntTaskSchedulerTargetFps: 240,
+                    FFlagDisablePostFx: true,
+                    FIntRenderShadowIntensity: 0
+                }
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AquaStrap-${edition}-Linux-Preset.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    </script>
+</body>
+</html>
