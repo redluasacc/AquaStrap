@@ -18,7 +18,7 @@ def default_path() -> Path:
 class AppSettings:
     discord_enabled: bool = True
     discord_app_id: str = ""
-    discord_image_key: str = "logo"
+    discord_image_key: str = "logo_2"
     path: Path = field(default_factory=default_path)
     ui: dict = field(default_factory=dict)
     games: list = field(default_factory=list)
