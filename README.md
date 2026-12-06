@@ -132,25 +132,6 @@ rm -f ~/.local/bin/rip.sh
 
 ---
 
-## Safe Preview (No Installation)
-
-You can preview AquaStrap without saving changes or installing anything.
-
-```bash
-bash run.sh --demo
-bash run.sh --demo --page games
-bash run.sh --demo --page setup
-```
-
-### What does Demo Mode do?
-
-Demo mode uses temporary configuration and preferences, simulated client loading, and an offline starter catalog.
-
-It does not:
-- Start clients.
-- Install packages or fonts.
-- Connect to Discord.
-
 Screenshots are isolated previews. The Games showcase additionally loads real, publicly available Roblox metadata and artwork without requiring an account.
 ### Linux requirements
 
