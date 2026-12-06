@@ -69,7 +69,9 @@ rm -f ~/.local/share/applications/aquastrap.desktop
 rm -f ~/.local/bin/rip.sh
 ```
 
-### Safe preview
+## 
+
+### Safe preview (no save)
 
 ```bash
 bash run.sh --demo
