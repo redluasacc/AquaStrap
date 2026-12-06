@@ -24,6 +24,8 @@ Visit our [official website](https://redluasacc.github.io/AquaStrap/).
 - **Useful integrations:** Sober font overlays and optional Discord Rich Presence. Presence controls are in Integrations → AquaStrap presence.
 - **Clear loading screens:** initialization stages and a separate client-launch handoff screen. A successful handoff is not a claim that Roblox has finished loading.
 ---
+### Our Site (and info about it)
+- [Site](#site)
 ### Getting Started
 - [Introduction](#aquastrap-version-rip)
 - [Quick Start](#quick-start)
