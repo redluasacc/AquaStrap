@@ -11,6 +11,10 @@
 - Python 3.11+ and updated, pinned runtime dependencies following dependency audit findings.
 - Same-user Discord IPC checks and frame-size validation.
 - Expanded regression suite, repository documentation, app-only CI and publication helper.
-- No website, Pages configuration or Pages deployment workflow.
 
 Publication is pending safe authentication and confirmation of inherited code/artwork licensing. Live client installation and real Roblox joining remain manual-test items.
+
+## VET.1
+- F8 menu inside roblox
+- Updated ui
+- installation command made
