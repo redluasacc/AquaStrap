@@ -1,122 +1,172 @@
-#!/usr/bin/env bash
-set -Eeuo pipefail
+        "$python" - "$work/source.tar.gz" "$work/source" <<'PY'
+from pathlib import Path, PurePosixPath
+import shutil
+import sys
+import tarfile
 
-APP_NAME="AquaStrap Version Vet"
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-INSTALL_DIR="${HOME}/.local/share/aquastrap"
-BIN_DIR="${HOME}/.local/bin"
-DESKTOP_DIR="${HOME}/.local/share/applications"
-LAUNCHER="${BIN_DIR}/aquastrap"
-DESKTOP_FILE="${DESKTOP_DIR}/aquastrap.desktop"
-CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/aquastrap"
-CACHE_DIR="${XDG_CACHE_HOME:-${HOME}/.cache}/aquastrap"
+archive, destination = Path(sys.argv[1]), Path(sys.argv[2])
+if archive.stat().st_size > 67_108_864:
+    raise SystemExit("Archive exceeds the download limit")
 
-fail() {
-    printf 'Error: %s\n' "$1" >&2
-    exit 1
-}
+prefix = ("AquaStrap-main", "vet")
+with tarfile.open(archive, "r:gz") as source:
+    total = 0
+    count = 0
 
-usage() {
-    cat <<EOF
-${APP_NAME} installer
+    for member in source:
+        path = PurePosixPath(member.name)
+        if path.is_absolute() or ".." in path.parts or not path.parts:
+            raise SystemExit("Unsafe path in source archive")
+        if path.parts[:2] != prefix:
+            continue
+        if len(path.parts) == 2:
+            if not member.isdir():
+                raise SystemExit("Invalid Vet directory entry in source archive")
+            continue
+        if not member.isdir() and not member.isfile():
+            raise SystemExit("Links and special files are not permitted in Vet source")
+        count += 1
+        total += member.size
+        if count > 5000 or total > 104_857_600:
+            raise SystemExit("Vet source exceeds extraction limits")
 
-  ./installer.sh              install for the current user
-  ./installer.sh --uninstall  remove the installed program
-  ./installer.sh --purge      remove the program and AquaStrap's own data
-  ./installer.sh --help       show this message
+        relative = path.parts[2:]
+        target = destination.joinpath(*relative)
 
-Sober's configuration, and the backups AquaStrap keeps beside it, are never removed.
-EOF
-}
+        if member.isdir():
+            target.mkdir(parents=True, exist_ok=True)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            incoming = source.extractfile(member)
+            if incoming is None:
+                raise SystemExit("Could not read a file from the source archive")
+            with incoming, target.open("wb") as outgoing:
+                shutil.copyfileobj(incoming, outgoing)
 
-UNINSTALL=0
-PURGE=0
-for argument in "$@"; do
-    case "$argument" in
-        --uninstall|-u) UNINSTALL=1 ;;
-        --purge) UNINSTALL=1 ; PURGE=1 ;;
-        --help|-h) usage; exit 0 ;;
-        *) usage >&2; fail "Unknown option: $argument" ;;
-    esac
-done
-
-remove_path() {
-    if [ -e "$1" ] || [ -L "$1" ]; then
-        rm -rf -- "$1"
-        printf 'Removed %s\n' "$1"
+if not destination.is_dir():
+    raise SystemExit("The repository archive does not contain the vet/ directory")
+PY
+        source_dir="$work/source"
     else
-        printf 'Not found: %s\n' "$1"
+        printf '\n%s · Installing from local Vet source…\n' "$app_name"
     fi
-}
 
-if [ "$UNINSTALL" -eq 1 ]; then
-    printf 'Uninstalling %s\n' "$APP_NAME"
-    remove_path "$LAUNCHER"
-    remove_path "$DESKTOP_FILE"
-    remove_path "$INSTALL_DIR"
-    if [ "$PURGE" -eq 1 ]; then
-        remove_path "$CONFIG_DIR"
-        remove_path "$CACHE_DIR"
+    "$python" - "$source_dir" "$work/app" <<'PY'
+from pathlib import Path
+import shutil
+import sys
+
+source, target = map(Path, sys.argv[1:])
+required = ["app.py", "requirements.txt", "images"]
+for name in required:
+    item = source / name
+    if not item.exists() or (name == "images" and not item.is_dir()):
+        raise SystemExit("Incomplete Vet source: missing " + name)
+
+if (source / "app.py").is_symlink() or (source / "requirements.txt").is_symlink():
+    raise SystemExit("Symbolic links are not permitted in Vet source")
+
+target.mkdir()
+for item in source.iterdir():
+    if item.is_symlink():
+        raise SystemExit("Symbolic links are not permitted in Vet source")
+    if item.is_file() and (item.suffix == ".py" or item.name in {
+        "README.md", "requirements.txt", "LICENSE", "LICENSE-NEW-WORK",
+        "LICENSE_PENDING", "THIRD_PARTY.md", "SECURITY.md", "CHANGELOG.md"
+    }):
+        shutil.copy2(item, target / item.name)
+
+images = source / "images"
+if any(p.is_symlink() for p in images.rglob("*")):
+    raise SystemExit("Symbolic links are not permitted in Vet images")
+shutil.copytree(images, target / "images")
+PY
+
+    if [[ -e "$install_dir" ]]; then
+        mv -- "$install_dir" "$work/previous"
+        previous=1
     fi
+
+    swapped=1
+    mv -- "$work/app" "$install_dir"
+
+    printf '\nCreating the private Python environment…\n'
+    "$python" -m venv "$install_dir/.venv" ||
+        fail 'Could not create the Python environment. Check python3-venv, free disk space and directory permissions.'
+
+    printf '\nInstalling Vet Python dependencies. This may take a few minutes…\n'
+    "$install_dir/.venv/bin/python" -m pip --disable-pip-version-check install \
+        --no-input -r "$install_dir/requirements.txt" </dev/null ||
+        fail 'Dependency installation failed. Check the message above, network access and Python compatibility.'
+
+    "$install_dir/.venv/bin/python" -c 'import tkinter' </dev/null ||
+        fail 'Tkinter is not available to the installed Python environment.'
+
+    "$python" - "$install_dir" "$work" <<'PY'
+from pathlib import Path
+import shlex
+import sys
+
+install, work = map(Path, sys.argv[1:])
+launcher = Path.home() / ".local/bin/aquastrap-vet"
+python = install / ".venv/bin/python"
+app = install / "app.py"
+
+content = "#!/usr/bin/env bash\nexec " + shlex.quote(str(python)) + " " + shlex.quote(str(app)) + ' "$@"\n'
+(work / "launcher").write_text(content, encoding="utf-8")
+(work / "launcher").chmod(0o755)
+
+def desktop_value(value):
+    return str(value).replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r")
+
+icon_candidates = [
+    install / "images/AquaStrap/AquaStrap.png",
+    install / "images/AquaStrap.png",
+]
+icon = next((item for item in icon_candidates if item.is_file()), None)
+
+entry = [
+    "[Desktop Entry]",
+    "Type=Application",
+    "Name=AquaStrap version Vet",
+    "Comment=Configure Sober Roblox on Linux",
+    "Exec=" + desktop_value(launcher),
+]
+if icon is not None:
+    entry.append("Icon=" + desktop_value(icon))
+entry += [
+    "Terminal=false",
+    "Categories=Game;Utility;Settings;",
+    "StartupNotify=true",
+    "",
+]
+(work / "aquastrap-vet.desktop").write_text("\n".join(entry), encoding="utf-8")
+(work / "aquastrap-vet.desktop").chmod(0o644)
+PY
+
+    [[ ! -f "$launcher" ]] || cp -p -- "$launcher" "$work/old-launcher"
+    [[ ! -f "$desktop_file" ]] || cp -p -- "$desktop_file" "$work/old-desktop"
+
+    touch "$work/launcher-written"
+    mv -f -- "$work/launcher" "$launcher"
+
+    touch "$work/desktop-written"
+    mv -f -- "$work/aquastrap-vet.desktop" "$desktop_file"
+
+    finished=1
+
     if command -v update-desktop-database >/dev/null 2>&1; then
-        update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
+        update-desktop-database "$desktop_dir" >/dev/null 2>&1 || true
     fi
-    printf '\nDone. '
-    if [ "$PURGE" -eq 0 ]; then
-        printf 'Settings and overlay cache were kept; rerun with --purge to remove them.\n'
-    else
-        printf 'Program, settings and cache were removed.\n'
-    fi
+
+    printf '\n%s installed successfully!\n' "$app_name"
+    printf 'Open it from your application menu, or run:\n  "%s"\n' "$launcher"
+    case ":$PATH:" in
+        *":$bin_dir:"*) ;;
+        *) printf 'The short aquastrap-vet command may require logging out and back in so ~/.local/bin is on PATH.\n' ;;
+    esac
+    printf 'Your AquaStrap Rip installation is separate and was not replaced.\n'
     exit 0
-fi
+}
 
-command -v python3 >/dev/null 2>&1 || fail "Python 3 is required. Install python3 with your distribution package manager."
-if ! python3 -c 'import tkinter' >/dev/null 2>&1; then
-    printf 'Tkinter is not installed. AquaStrap needs the system Tk bindings.\n' >&2
-    if command -v apt-get >/dev/null 2>&1; then
-        printf 'Run: sudo apt-get update && sudo apt-get install -y python3-tk\n' >&2
-    elif command -v dnf >/dev/null 2>&1; then
-        printf 'Run: sudo dnf install python3-tkinter\n' >&2
-    elif command -v pacman >/dev/null 2>&1; then
-        printf 'Run: sudo pacman -S tk\n' >&2
-    else
-        printf 'Install the Tkinter package for your distribution, usually named python3-tk or python3-tkinter.\n' >&2
-    fi
-    exit 1
-fi
-
-mkdir -p "$INSTALL_DIR" "$BIN_DIR" "$DESKTOP_DIR"
-
-cp -f "$SCRIPT_DIR"/*.py "$INSTALL_DIR"/
-mkdir -p "$INSTALL_DIR"/images "$INSTALL_DIR"/sounds
-cp -rf "$SCRIPT_DIR"/images/. "$INSTALL_DIR"/images/
-cp -rf "$SCRIPT_DIR"/sounds/. "$INSTALL_DIR"/sounds/
-cp -f "$SCRIPT_DIR"/README.md "$INSTALL_DIR"/
-cp -f "$SCRIPT_DIR"/requirements.txt "$INSTALL_DIR/"
-chmod 0644 "$INSTALL_DIR"/*.py "$INSTALL_DIR"/*.md "$INSTALL_DIR"/*.txt
-find "$INSTALL_DIR"/images -type f -exec chmod 0644 {} +
-find "$INSTALL_DIR"/sounds -type f -exec chmod 0644 {} +
-
-cat > "$LAUNCHER" <<EOF
-#!/usr/bin/env bash
-exec python3 "$INSTALL_DIR/app.py" "\$@"
-EOF
-chmod 0755 "$LAUNCHER"
-
-cat > "$DESKTOP_FILE" <<EOF
-[Desktop Entry]
-Type=Application
-Name=${APP_NAME}
-Comment=Configure Sober Roblox on Linux
-Exec=${LAUNCHER}
-Icon=${INSTALL_DIR}/images/AquaStrap/AquaStrap.png
-Terminal=false
-Categories=Game;Utility;Settings;
-StartupNotify=true
-EOF
-chmod 0644 "$DESKTOP_FILE"
-
-printf '\n%s installed successfully.\n' "$APP_NAME"
-printf 'Launch it with: %s\n' "$LAUNCHER"
-printf 'If ~/.local/bin is not in PATH, use the desktop application menu or run:\n'
-printf '  python3 %s/app.py\n' "$INSTALL_DIR"
+main "$@"
