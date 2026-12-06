@@ -54,8 +54,23 @@ All notable changes to AquaStrap are documented here.
 ## VET.1 — AquaStrap Vet
 
 ### Added
-- F8 in-game menu inside Roblox.
+- F8 in-game menu accessible directly inside Roblox.
+- Dedicated in-game interface for quick access to Vet features.
+- Updated installation command for easier setup.
 
 ### Improved
-- Updated user interface.
-- Updated installation command.
+- Completely updated user interface.
+- Improved visual consistency across the application.
+- Refined interface layout and presentation.
+- Improved installation experience.
+- Updated version-specific installation process.
+
+### Changes
+- Introduced the Vet version as a separate AquaStrap release.
+- Updated the overall user experience.
+- Established a separate installation and removal structure for Vet.
+
+### Notes
+- Vet is distributed separately from Rip.
+- Installing both versions simultaneously is not recommended.
+- Use the Vet-specific installer and uninstall commands.
