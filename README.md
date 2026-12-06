@@ -5,9 +5,18 @@
 <p align="center"><strong>Less friction. More play.</strong><br>A Linux desktop launcher for your games, clients and settings.</p>
 <p align="center">RIP.1 · Python 3.11+ · Qt 6 · x86-64 Linux for Sober / Studio</p>
 
-![AquaStrap Home](screenshots/home.png)
----
-![VET HOME](screenshots/home_2.png)
+<table>
+  <tr>
+    <td align="center">
+      <strong>AquaStrap RIP</strong><br>
+      <img src="screenshots/home.png" width="400">
+    </td>
+    <td align="center">
+      <strong>AquaStrap VET</strong><br>
+      <img src="screenshots/home_2.png" width="400">
+    </td>
+  </tr>
+</table>
 
 > **Release status:** the application and local Git repository are prepared; GitHub publication is pending. The intended repository name is **AquaStrap**. New RIP contributions have an MIT grant in `LICENSE-NEW-WORK`; inherited source/artwork rights still require confirmation before the whole project can be described as fully open source. See [licensing and provenance](THIRD_PARTY.md).
 ## site
