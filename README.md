@@ -2,7 +2,7 @@
   <img src="images/AquaStrap/AquaStrap-Discord.png" width="110" alt="AquaStrap red logo">
 </p>
 <h1 align="center">AquaStrap</h1>
-<p align="center"><strong>Less friction. More play.</strong><br>A Linux desktop launcher for your games, clients and settings.</p>
+<p align="center"><strong>Made by the community. for the community!</strong><br>A Linux desktop launcher for your games, clients and settings.</p>
 <p align="center">RIP.1 · Python 3.11+ · Qt 6 · x86-64 Linux for Sober / Studio</p>
 
 <table>
