@@ -1,20 +1,61 @@
 # Changelog
 
-## RIP.1
+All notable changes to AquaStrap are documented here.
 
-- Display name: AquaStrap version RIP. Intended repository name: AquaStrap.
-- Games page with public Roblox search, direct joining, saved library (up to 100), and public game-link/place-ID input.
-- Actual Sober/Vinegar installation detection, missing-client Home warning and Setup page.
-- Confirmed user-scoped Flatpak install/update, trusted-remote checking, cancellation and post-install detection.
-- Cleaner Home, reduced sidebar copy and unchanged red logo/abstract wallpaper pairing.
-- Retained Sober/Mocktail configuration, FastFlags, presets, fonts, Discord integration, appearance and loading screens.
-- Python 3.11+ and updated, pinned runtime dependencies following dependency audit findings.
-- Same-user Discord IPC checks and frame-size validation.
-- Expanded regression suite, repository documentation, app-only CI and publication helper.
+## RIP.1 — AquaStrap
 
-Publication is pending safe authentication and confirmation of inherited code/artwork licensing. Live client installation and real Roblox joining remain manual-test items.
+**Display name:** AquaStrap  
+**Version codename:** RIP  
+**Intended repository name:** AquaStrap
 
-## VET.1
-- F8 menu inside roblox
-- Updated ui
-- installation command made
+### Added
+- Games page with public Roblox game search.
+- Direct game joining.
+- Saved game library with support for up to 100 games.
+- Public game-link and Place ID input.
+- Setup page for installing missing clients.
+- F8 in-game menu (Vet).
+
+### Improved
+- Actual Sober and Vinegar installation detection.
+- Home page warning when a required client is missing.
+- Cleaner Home layout and reduced sidebar text.
+- Updated UI and visual presentation.
+- Updated installation commands.
+- Confirmed user-scoped Flatpak installation and updates.
+- Trusted remote verification, cancellation handling, and post-install detection.
+
+### Retained
+- Sober and Mocktail configuration.
+- FastFlags and presets.
+- Font management.
+- Discord integration.
+- Appearance customization.
+- Loading screens.
+- Red logo and abstract wallpaper pairing.
+
+### Technical
+- Python 3.11+ support.
+- Updated and pinned runtime dependencies following dependency audit findings.
+- Same-user Discord IPC checks.
+- Frame-size validation.
+- Expanded regression test suite.
+- Updated repository documentation.
+- App-only CI.
+- Publication helper.
+
+### Known Limitations
+- Publication is pending safe authentication and confirmation of inherited code and artwork licensing.
+- Live client installation still requires manual testing.
+- Real Roblox game joining still requires manual testing.
+
+---
+
+## VET.1 — AquaStrap Vet
+
+### Added
+- F8 in-game menu inside Roblox.
+
+### Improved
+- Updated user interface.
+- Updated installation command.
