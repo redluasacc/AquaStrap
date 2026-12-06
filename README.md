@@ -17,6 +17,38 @@
 - **Your look:** red-black glass, the supplied red logo, abstract default wallpaper, custom backgrounds, accent colors, themes, wallpaper positioning, blur, UI scaling and reduced motion.
 - **Useful integrations:** Sober font overlays and optional Discord Rich Presence. Presence controls are in Integrations → AquaStrap presence.
 - **Clear loading screens:** initialization stages and a separate client-launch handoff screen. A successful handoff is not a claim that Roblox has finished loading.
+---
+### Getting Started
+- [Introduction](#aquastrap-version-rip)
+- [Quick Start](#quick-start)
+- [Install Rip](#install-rip)
+- [Install Vet](#install-vet)
+- [Uninstall Rip](#uninstall-rip)
+- [Uninstall Vet](#uninstall-vet)
+
+### Usage & Features
+- [Safe Preview / Demo Mode](#safe-preview-no-installation)
+- [Linux Requirements](#linux-requirements)
+- [Optional Desktop Installation](#optional-desktop-menu-install)
+- [First Launch Guide](#first-launch)
+
+### Showcase
+- [Showcase](#showcase)
+- [Games & Saved Library](#games-and-saved-library)
+- [Setup](#setup-without-guesswork)
+- [Appearance & Themes](#appearance)
+- [Loading & Handoff](#loading-and-handoff)
+
+### Advanced
+- [Configuration & Migration](#configuration-and-migration)
+- [Development & Verification](#development-and-verification)
+- [Project Layout](#layout)
+- [Publishing to GitHub](#publishing-to-github)
+- [Credits & Licensing](#credits-and-licensing)
+
+---
+
+
 
 AquaStrap does not request Roblox passwords or cookies. Sign in within the client itself. Roblox/Flathub access requires the internet; saved games remain visible offline, but joining a game still requires Roblox connectivity.
 ## Quick Start
