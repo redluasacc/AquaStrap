@@ -9,7 +9,7 @@
 ---
 ![VET HOME](screenshots/home_2.png)
 
-> **Release status:** the application and local Git repository are prepared; GitHub publication is pending. The intended repository name is **AquaStrap**. New RIP contributions have an MIT grant in `LICENSE-NEW-WORK`; inherited source/artwork rights still require confirmation before the whole project can be described as fully open source. See [licensing and provenance](THIRD_PARTY.md). No website or GitHub Pages deployment is included.
+> **Release status:** the application and local Git repository are prepared; GitHub publication is pending. The intended repository name is **AquaStrap**. New RIP contributions have an MIT grant in `LICENSE-NEW-WORK`; inherited source/artwork rights still require confirmation before the whole project can be described as fully open source. See [licensing and provenance](THIRD_PARTY.md).
 ## site
 **Our Website**
 
