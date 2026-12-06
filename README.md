@@ -23,14 +23,50 @@ AquaStrap does not request Roblox passwords or cookies. Sign in within the clien
 ## Quick start
 to install our strap. you have 2 version to chose from, rip and vet
 
-# to install rip
+# install rip :
 ```bash
 # curl
 curl -fsSL https://redluasacc.github.io/AquaStrap/rip.sh | bash
 ```
 or if curl isnt avalible:
 ```bash
+# wget
 wget -qO- https://redluasacc.github.io/AquaStrap/rip.sh | bash
+```
+
+# install vet :
+
+```bash
+# curl
+curl -fsSL https://redluasacc.github.io/AquaStrap/vet/vet.sh | bash
+```
+or if curl isnt avalible:
+```bash
+# wget
+wget -qO- https://redluasacc.github.io/AquaStrap/vet/vet.sh | bash
+```
+
+one command is fine, please do not use both it will be very hard to fix!
+
+
+# how to uninstall?
+there are 2 versions, so depending on what version u use. it can be different,
+
+# for vet :
+to uninstall vet use:
+```bash
+rm -rf ~/.local/share/aquastrap-vet
+rm -f ~/.local/bin/aquastrap-vet
+rm -f ~/.local/share/applications/aquastrap-vet.desktop
+update-desktop-database ~/.local/share/applications 2>/dev/null || true
+```
+# for rip
+to uninstall vet use:
+```bash
+rm -rf ~/.local/share/aquastrap
+rm -f ~/.local/bin/aquastrap
+rm -f ~/.local/share/applications/aquastrap.desktop
+rm -f ~/.local/bin/rip.sh
 ```
 
 ### Safe preview
