@@ -8,9 +8,11 @@
 ![AquaStrap Home](screenshots/home.png)
 
 > **Release status:** the application and local Git repository are prepared; GitHub publication is pending. The intended repository name is **AquaStrap**. New RIP contributions have an MIT grant in `LICENSE-NEW-WORK`; inherited source/artwork rights still require confirmation before the whole project can be described as fully open source. See [licensing and provenance](THIRD_PARTY.md). No website or GitHub Pages deployment is included.
-## Our site
-we must tell u that it is still in progress, errors may ocour during your experience
-visit it [our site](https://redluasacc.github.io/AquaStrap/)
+**Our Website**
+-
+Please note that our website is still under development. You may encounter bugs, errors, or incomplete features while browsing. We appreciate your patience and understanding as we continue improving your experience.
+
+Visit our [official website](https://redluasacc.github.io/AquaStrap/).
 
 ## Play from one place
 
