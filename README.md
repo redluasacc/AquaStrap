@@ -48,7 +48,6 @@ there u can view our install command, export preset, and some notes about us
 - [Uninstall Vet](#uninstall-vet)
 
 ### Usage & Features
-- [Safe Preview / Demo Mode](#safe-preview-no-installation)
 - [Linux Requirements](#linux-requirements)
 - [Optional Desktop Installation](#optional-desktop-menu-install)
 - [First Launch Guide](#first-launch)
