@@ -19,49 +19,57 @@
 - **Clear loading screens:** initialization stages and a separate client-launch handoff screen. A successful handoff is not a claim that Roblox has finished loading.
 
 AquaStrap does not request Roblox passwords or cookies. Sign in within the client itself. Roblox/Flathub access requires the internet; saved games remain visible offline, but joining a game still requires Roblox connectivity.
+## Quick Start
 
-## Quick start
-to install our strap. you have 2 version to chose from, rip and vet
+AquaStrap comes in two versions: **Rip** and **Vet**. Choose ONE version to install. Do not install both, as this may cause conflicts and make troubleshooting more difficult.
 
-# install rip :
+### Install Rip
+
+**Using curl:**
 ```bash
-# curl
 curl -fsSL https://redluasacc.github.io/AquaStrap/rip.sh | bash
 ```
-or if curl isnt avalible:
+
+**Using wget (if curl is unavailable):**
 ```bash
-# wget
 wget -qO- https://redluasacc.github.io/AquaStrap/rip.sh | bash
 ```
 
-# install vet :
+### Install Vet
 
+**Using curl:**
 ```bash
-# curl
 curl -fsSL https://redluasacc.github.io/AquaStrap/vet/vet.sh | bash
 ```
-or if curl isnt avalible:
+
+**Using wget (if curl is unavailable):**
 ```bash
-# wget
 wget -qO- https://redluasacc.github.io/AquaStrap/vet/vet.sh | bash
 ```
 
-one command is fine, please do not use both it will be very hard to fix!
+**Important:** Only install one version. Installing both is not recommended.
 
+---
 
-# how to uninstall?
-there are 2 versions, so depending on what version u use. it can be different,
+## How to Uninstall
 
-# for vet :
-to uninstall vet use:
+The uninstall commands depend on which version of AquaStrap you installed.
+
+### Uninstall Vet
+
+Run the following commands:
+
 ```bash
 rm -rf ~/.local/share/aquastrap-vet
 rm -f ~/.local/bin/aquastrap-vet
 rm -f ~/.local/share/applications/aquastrap-vet.desktop
 update-desktop-database ~/.local/share/applications 2>/dev/null || true
 ```
-# for rip
-to uninstall vet use:
+
+### Uninstall Rip
+
+Run the following commands:
+
 ```bash
 rm -rf ~/.local/share/aquastrap
 rm -f ~/.local/bin/aquastrap
@@ -69,9 +77,11 @@ rm -f ~/.local/share/applications/aquastrap.desktop
 rm -f ~/.local/bin/rip.sh
 ```
 
-## 
+---
 
-### Safe preview (no save)
+## Safe Preview (No Installation)
+
+You can preview AquaStrap without saving changes or installing anything.
 
 ```bash
 bash run.sh --demo
@@ -79,8 +89,16 @@ bash run.sh --demo --page games
 bash run.sh --demo --page setup
 ```
 
-Demo mode uses temporary configuration and preferences, simulated client loading and an offline starter catalog. It does not start clients, install packages/fonts or connect Discord. Screenshots are isolated previews; the Games showcase additionally loads real public Roblox metadata/artwork without an account.
+### What does Demo Mode do?
 
+Demo mode uses temporary configuration and preferences, simulated client loading, and an offline starter catalog.
+
+It does not:
+- Start clients.
+- Install packages or fonts.
+- Connect to Discord.
+
+Screenshots are isolated previews. The Games showcase additionally loads real, publicly available Roblox metadata and artwork without requiring an account.
 ### Linux requirements
 
 - Python **3.11+**, `venv`, `pip` and a working graphical Linux session.
