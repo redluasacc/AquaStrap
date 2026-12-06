@@ -1,7 +1,5 @@
 # Security
 
-No software is guaranteed vulnerability-free. Do not publish tokens, cookies, passwords, local client JSON, account-bearing links or full unredacted logs in issues.
-
 ## Design boundaries
 
 - AquaStrap never asks for a Roblox password or session cookie. Authenticate inside Sober or Studio, not here.
