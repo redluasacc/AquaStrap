@@ -22,7 +22,16 @@ AquaStrap does not request Roblox passwords or cookies. Sign in within the clien
 
 ## Quick start
 to install our strap. you have 2 version to chose from, rip and vet
-# HEY USER! IM ADDING IT SOON -- REDLUA (creator of VERSION RIP)
+
+# to install rip
+```bash
+# curl
+curl -fsSL https://redluasacc.github.io/AquaStrap/rip.sh | bash
+```
+or if curl isnt avalible:
+```bash
+wget -qO- https://redluasacc.github.io/AquaStrap/rip.sh | bash
+```
 
 ### Safe preview
 
