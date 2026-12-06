@@ -14,6 +14,7 @@
 Please note that our website is still under development. You may encounter bugs, errors, or incomplete features while browsing. We appreciate your patience and understanding as we continue improving your experience.
 
 Visit our [official website](https://redluasacc.github.io/AquaStrap/).
+there u can view our install command, export preset, and some notes about us
 
 ## Play from one place
 
