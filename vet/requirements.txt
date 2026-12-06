@@ -1,0 +1,4 @@
+# Runtime: Python 3.10+ and Tkinter.
+# Optional: antialiased overlay glass surfaces and asset utilities. The app
+# falls back to Tkinter's canvas drawing and built-in PNG support without it.
+Pillow>=10.0
