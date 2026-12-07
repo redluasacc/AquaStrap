@@ -12,16 +12,6 @@ jobs:
         uses: Sniddl/discord-commits@v1.8
         with:
           webhook: ${{ secrets.WEBHOOK_URL }}
+          template: "simple-link"
           include-extras: false
           last-commit-only: true
-          embed: |
-            {
-              "title": "📦 New Update: {{ commit.title }}",
-              "description": "{{ commit.description }}",
-              "url": "{{ commit.url }}",
-              "color": 5793266,
-              "footer": {
-                "text": " pushed to main"
-              },
-              "timestamp": "{{ commit.author.date }}"
-            }
