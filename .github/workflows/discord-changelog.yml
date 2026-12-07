@@ -8,10 +8,11 @@ jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
-      - name: Send commits to Discord
+      - name: Send to Discord
         uses: Sniddl/discord-commits@v1.8
         with:
           webhook: ${{ secrets.WEBHOOK_URL }}
-          template: "simple-link"
           include-extras: false
           last-commit-only: true
+          # The embed below is formatted on ONE line so the Action can read it
+          embed: '{"title": "Changelog updated", "color": 16776960, "description": "{{ commit.title }}\n\n{{ commit.description }}"}'
