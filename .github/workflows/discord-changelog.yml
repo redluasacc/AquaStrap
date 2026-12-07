@@ -1,17 +1,47 @@
-name: Discord Push Changelog
+name: Aquastrap Release & Commit Feed
 
 on:
   push:
     branches: ['*']
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
 
 jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
-      - name: Send commits to Discord
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Send rich changelog to Discord
         uses: Sniddl/discord-commits@v1.8
         with:
           webhook: ${{ secrets.WEBHOOK_URL }}
-          include-extras: false
-          last-commit-only: true
-          embed: '{"title": "Changelog updated", "color": 16776960, "description": "{{ commit.description }}"}'
+          include-extras: true
+          last-commit-only: false
+          embed: |
+            {
+              "title": "Aquastrap Updated ({{ branch }})",
+              "url": "{{ commit.url }}",
+              "color": 3447003,
+              "description": "**{{ commit.title }}**\n{{ commit.description }}",
+              "fields": [
+                {
+                  "name": "Author",
+                  "value": "{{ commit.author.name }}",
+                  "inline": true
+                },
+                {
+                  "name": "Commit",
+                  "value": "[`{{ commit.short_sha }}`]({{ commit.url }})",
+                  "inline": true
+                }
+              ],
+              "footer": {
+                "text": "Aquastrap • Linux FastFlag Editor"
+              },
+              "timestamp": "{{ commit.timestamp }}"
+            }
