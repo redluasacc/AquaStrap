@@ -1,0 +1,16 @@
+name: Discord Push Changelog
+
+on:
+  push:
+    branches: ['*']
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send commits to Discord
+        uses: Sniddl/discord-commits@v1.8
+        with:
+          webhook: ${{ secrets.WEBHOOK_URL }}
+          template: "simple-link"
+          include-extras: true
