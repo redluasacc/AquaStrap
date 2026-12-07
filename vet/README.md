@@ -1,6 +1,6 @@
 # AquaStrap Version Vet
 
-AquaStraps is a modular Python/Tkinter desktop application for Linux users of the Sober Roblox client. It opens on a launcher card with Launch Roblox, Configure settings, and Launch Roblox Studio actions, then hands off to a settings window with real tabs and toggles for common Sober options. It edits Sober's commented JSON configuration and offers a searchable FastFlag editor with validation, presets, manual add/delete, and automatic timestamped backups.
+AquaStrap is a modular Python/Tkinter desktop application for Linux users of the Sober Roblox client. It opens on a launcher card with Launch Roblox, Configure settings, and Launch Roblox Studio actions, then hands off to a settings window with real tabs and toggles for common Sober options. It edits Sober's commented JSON configuration and offers a searchable FastFlag editor with validation, presets, manual add/delete, and automatic timestamped backups.
 
 The interface is painted directly on Tk canvases: rounded panels and cards, animated hover states, sliding page transitions, and a procedurally drawn moonlit ocean backdrop.
 
